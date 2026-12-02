@@ -5,7 +5,7 @@
 > **No GPU. CPU only. Built for potato hardware.**
 > Which open-weight AI models actually run on an ordinary laptop, how good are they, and are the files safe?
 
-**Website:** [potatotop.twaaii.com](https://potatotop.twaaii.com) · **Scan your models in your browser:** [potatotop.twaaii.com/scanner](https://potatotop.twaaii.com/scanner) · **Whitepaper:** [docs/WHITEPAPER.md](docs/WHITEPAPER.md)
+**Website:** [twaai.github.io/potatotop](https://twaai.github.io/potatotop/) · **Scan your models in your browser:** [twaai.github.io/potatotop/scanner.html](https://twaai.github.io/potatotop/scanner.html) · **Whitepaper:** [docs/WHITEPAPER.md](docs/WHITEPAPER.md)
 
 Most AI leaderboards test on data-centre GPUs. Potatotop tests on the kind of computer people actually own, and turns the results into plain answers:
 
@@ -67,7 +67,7 @@ python model_safety.py some-model.gguf  # safety screen for one file
 
 ```
 app/   the app, scoreboard, estimate, safety screen, model scanner, setup scripts
-web/   potatotop.twaaii.com: home page, in-browser scanner, whitepaper
+web/   the website (GitHub Pages): home page, in-browser scanner, whitepaper
 tests/ safety-screen tests (Python + the browser scanner's JavaScript), run on every push
 docs/  whitepaper
 ```

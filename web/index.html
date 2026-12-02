@@ -3,21 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; script-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Potatotop: which AI models run on your laptop? (No GPU, CPU only)</title>
 <meta name="description" content="Potatotop tests open-weight AI models on ordinary CPU-only laptops: speed, memory, quality and file safety. Free, open source, private. Scan your models in your browser.">
-<link rel="canonical" href="https://potatotop.twaaii.com/">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="canonical" href="https://twaai.github.io/potatotop/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Potatotop">
 <meta property="og:title" content="Potatotop: the best AI for your potato">
 <meta property="og:description" content="Which open-weight AI models actually run on an ordinary laptop, how good are they, and are the files safe? No GPU, CPU only.">
-<meta property="og:url" content="https://potatotop.twaaii.com/">
+<meta property="og:url" content="https://twaai.github.io/potatotop/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Potatotop","applicationCategory":"DeveloperApplication",
  "operatingSystem":"Windows, macOS, Linux","description":"Tests open-weight AI models on ordinary CPU-only computers: speed, memory, quality and file safety.",
- "url":"https://potatotop.twaaii.com/","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "url":"https://twaai.github.io/potatotop/","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
  "author":{"@type":"Organization","name":"TWAAI","url":"https://twaaii.com"},"codeRepository":"https://github.com/twaai/potatotop"}
 </script>
 </head>
@@ -25,13 +27,13 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="top">
   <div class="bar">
-    <a class="brand" href="/" aria-label="Potatotop home">
-      <img src="/favicon.svg" width="40" height="40" alt="">
+    <a class="brand" href="./" aria-label="Potatotop home">
+      <img src="favicon.svg" width="40" height="40" alt="">
       <b>Potatotop</b>
     </a>
     <nav class="main" aria-label="Main">
-      <a href="/scanner">Scan my models</a>
-      <a href="/whitepaper">Whitepaper</a>
+      <a href="scanner.html">Scan my models</a>
+      <a href="whitepaper.html">Whitepaper</a>
       <a href="https://github.com/twaai/potatotop">GitHub</a>
     </nav>
   </div>
@@ -44,9 +46,9 @@
       <h1>The best AI for your potato.</h1>
       <p class="lead">Which open-weight AI models actually run on an ordinary laptop, how good are they, and are the files safe? Potatotop tests them on the kind of computer people really own, and keeps everything on your machine.</p>
       <div class="ctas">
-        <a class="btn go" href="/scanner">Scan my models (in your browser)</a>
+        <a class="btn go" href="scanner.html">Scan my models (in your browser)</a>
         <a class="btn" href="https://github.com/twaai/potatotop">Get the app on GitHub</a>
-        <a class="btn" href="/whitepaper">Read the whitepaper</a>
+        <a class="btn" href="whitepaper.html">Read the whitepaper</a>
       </div>
     </div>
     <div class="potato-card" aria-label="Best pick for a 16 GB laptop">
@@ -64,7 +66,7 @@
   <section class="block alert" aria-labelledby="alert-h">
     <h2 id="alert-h">Malicious AI model files are real</h2>
     <p>In November 2026, a scan of every public Hugging Face model found five poisoned GGUF files, downloaded about 2,400 times. They hid a Windows remote-control program at the end of the file, or rewrote the model's chat template to slip in PowerShell commands. Three were "uncensored" models used as bait. Hugging Face's virus scan only checks files under 2 GB, and these were bigger.</p>
-    <p><b>Potatotop checks for both tricks, plus a known-bad list, before a model ever runs.</b> <a href="/scanner">Check your models now</a>. It takes seconds, in your browser.</p>
+    <p><b>Potatotop checks for both tricks, plus a known-bad list, before a model ever runs.</b> <a href="scanner.html">Check your models now</a>. It takes seconds, in your browser.</p>
   </section>
 
   <section class="block" aria-labelledby="what-h">
@@ -90,7 +92,7 @@
         </tbody>
       </table>
     </div>
-    <p class="muted" style="font-size:14px">4-bit Q4_K_M files on llama.cpp, 4 threads. Science = 300 ARC-Challenge questions. Coding = 50 HumanEval problems, first try, checked by hidden tests. A token is about ¾ of a word; 5+ tokens a second is comfortable to read. <a href="/whitepaper">Methods and caveats</a>.</p>
+    <p class="muted" style="font-size:14px">4-bit Q4_K_M files on llama.cpp, 4 threads. Science = 300 ARC-Challenge questions. Coding = 50 HumanEval problems, first try, checked by hidden tests. A token is about ¾ of a word; 5+ tokens a second is comfortable to read. <a href="whitepaper.html">Methods and caveats</a>.</p>
   </section>
 
   <section class="block" aria-labelledby="big-h">
@@ -133,7 +135,7 @@ python potatotop_app.py</code></pre>
 <footer>
   <div class="bar">
     <span>Potatotop is <b>Onyx Lab</b> research by <a href="https://twaaii.com">TWAAI</a> · MIT licence · Model names belong to their makers.</span>
-    <span><a href="https://github.com/twaai/potatotop">GitHub</a> · <a href="/whitepaper">Whitepaper</a> · <a href="/scanner">Scanner</a></span>
+    <span><a href="https://github.com/twaai/potatotop">GitHub</a> · <a href="whitepaper.html">Whitepaper</a> · <a href="scanner.html">Scanner</a></span>
   </div>
 </footer>
 </body>
