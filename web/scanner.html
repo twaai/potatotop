@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- PRIVACY LOCK: this page may not connect to ANY server (connect-src 'none'), load nothing from outside,
+     or submit forms anywhere. Your files are read inside your browser and never leave your computer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; font-src 'none'; worker-src 'none'; frame-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Potatotop scanner: are your AI models safe? Check in your browser</title>
+<meta name="description" content="Check your local AI model files (GGUF) for hidden programs and poisoned chat templates, and see if they suit your computer. Runs entirely in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://potatotop.twaaii.com/scanner">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ground:#FBF6EC; --card:#FFFFFF; --line:#E6D8BF; --ink:#2B2118; --muted:#6B5A47; --skin:#3A2A1C; --skin2:#4A3726;
+          --cream:#F3E3C3; --sprout:#3B7330; --sprout-dark:#2C5824; --warm:#8A4A12; --blue:#24507E; --red:#8E2A1A; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font:15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { background:var(--skin); color:var(--ground); padding:14px 24px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  .brand { display:flex; flex-wrap:wrap; align-items:center; gap:12px; } .brand b { font-size:26px; font-weight:800; }
+  .brand small { display:block; color:#E8D9BE; font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:28px 24px 64px; display:flex; flex-direction:column; gap:22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .muted { color:var(--muted); }
+  h1 { margin:0; font-size:30px; } h2 { margin:0; font-size:20px; } h3 { margin:0; font-size:18px; display:inline; }
+  .btn { min-height:46px; padding:0 18px; border-radius:11px; border:1px solid var(--skin); background:#fff; color:var(--skin);
+         font:600 15px inherit; cursor:pointer; display:inline-flex; align-items:center; }
+  .btn.go { background:var(--sprout); border-color:var(--sprout); color:#fff; }
+  .btn:focus-visible, select:focus-visible, label.btn:focus-within { outline:3px solid #E39B3B; outline-offset:2px; }
+  select { min-height:46px; border-radius:11px; border:1px solid #CDB894; padding:0 12px; font:inherit; background:#fff; color:var(--ink); }
+  .lock { background:#EEF6EA; border:1px solid #CFE5C4; border-radius:14px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+  .lock svg { flex:0 0 auto; margin-top:2px; }
+  .drop { border:2px dashed #CDB894; border-radius:18px; padding:26px; text-align:center; background:#FFFDF8; }
+  .drop.over { background:#F3E3C3; }
+  .badge { font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px; margin-left:6px; white-space:nowrap; }
+  .b-danger { background:var(--red); color:#fff; } .b-safe { background:#E3F1DC; color:var(--sprout-dark); }
+  .b-warn { background:#FBEBD9; color:var(--warm); } .b-unc { background:#F3E0D3; color:#7A3A12; } .b-app { background:#F1E7D4; color:#5A4630; }
+  .tip { display:flex; flex-wrap:wrap; gap:10px; padding:10px 12px; border-radius:12px; margin-top:8px; }
+  .tip .lab { font-size:12px; font-weight:800; letter-spacing:.04em; min-width:96px; }
+  .t-danger { background:var(--red); color:#fff; } .t-danger .lab { color:#FFD9D1; }
+  .t-warn { background:#FBEBD9; } .t-warn .lab { color:var(--warm); }
+  .t-safe { background:#EEF6EA; } .t-safe .lab { color:var(--sprout-dark); }
+  .t-save { background:#FBEBD9; } .t-save .lab { color:var(--warm); }
+  .t-fit { background:#E4ECF6; } .t-fit .lab { color:var(--blue); }
+  .t-info { background:#F4EFE6; } .t-info .lab { color:#5A4630; }
+  .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .summary .v { font-size:30px; font-weight:800; }
+  .hidden { display:none !important; }
+  progress { width:100%; height:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 22c0-8 6.5-14 15-14 7.5 0 12 5 12 12 0 8-6.5 14-15.5 14C11.5 34 7 29 7 22z" fill="#D9B47A" stroke="#F3E3C3" stroke-width="1.5"/><circle cx="16" cy="19" r="1.4" fill="#8A6A3F"/><circle cx="25" cy="24" r="1.4" fill="#8A6A3F"/><circle cx="20" cy="29" r="1.1" fill="#8A6A3F"/><circle cx="28" cy="16" r="1" fill="#8A6A3F"/><path d="M22 8c0-3 2.5-5 5.5-5" stroke="#8FD17A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <div><b>Potatotop scanner</b><small>Check the AI models on your PC, right here in your browser.</small></div>
+    <nav aria-label="Main" style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px">
+      <a href="/" style="color:#FBF6EC;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center">Home</a>
+      <a href="/whitepaper" style="color:#FBF6EC;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center">Whitepaper</a>
+      <a href="https://github.com/twaai/potatotop" style="color:#FBF6EC;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="card" aria-labelledby="intro-h">
+    <h1 id="intro-h">Are your AI models safe, and are they the right ones?</h1>
+    <p class="muted" style="margin:8px 0 14px">Pick the folder where your models live (or the model files). Potatotop checks each one for hidden programs and poisoned chat templates, tells you what it is, whether it suits your computer, and where you can save space.</p>
+    <div class="lock" role="note">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="#2C5824" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#2C5824" stroke-width="2"/></svg>
+      <div><b>Nothing leaves your computer.</b> This page is locked so it cannot send anything to any server. Your files are read inside your browser, only the start and end of each model file, and only in the folder you choose. Want proof? Switch your Wi-Fi off and it still works. <span class="muted">(Your browser may say "upload" when you pick a folder. That's its standard wording; nothing is uploaded.)</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="pick-h" style="display:flex;flex-direction:column;gap:14px">
+    <h2 id="pick-h">1. Your computer's memory</h2>
+    <div class="row">
+      <label for="ram">Memory (RAM)</label>
+      <select id="ram">
+        <option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="32">32 GB</option>
+        <option value="64">64 GB</option><option value="128">128 GB</option>
+      </select>
+      <span class="muted" id="ram-hint" style="font-size:13px"></span>
+    </div>
+    <h2>2. Your models</h2>
+    <div class="drop" id="drop">
+      <div class="row" style="justify-content:center">
+        <button type="button" class="btn go" id="pick-folder">Choose my models folder</button>
+        <label class="btn">Choose model files<input type="file" id="pick-files" multiple class="hidden"></label>
+        <label class="btn hidden" id="folder-fallback">Choose a folder<input type="file" id="pick-dir" webkitdirectory multiple class="hidden"></label>
+      </div>
+      <p class="muted" style="margin:12px 0 0;font-size:13px">Or drag model files here. Common places: <b>LM Studio</b> ~/.lmstudio/models · <b>Ollama</b> ~/.ollama/models (a hidden folder) · <b>Jan</b> · your Downloads.</p>
+    </div>
+    <div id="progress" class="hidden"><div id="progress-text" class="muted" style="margin-bottom:6px"></div><progress id="progress-bar" max="100" value="0"></progress></div>
+  </section>
+
+  <section id="results" class="hidden" style="display:flex;flex-direction:column;gap:14px" aria-live="polite">
+    <div class="summary" id="summary"></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <section class="card" aria-labelledby="how-h">
+    <h2 id="how-h">What the safety check looks for</h2>
+    <ul class="muted" style="margin:8px 0 0;padding-left:20px">
+      <li><b>Hidden programs or data tacked onto the end of a model.</b> In Nov 2026, malicious models on Hugging Face hid a Windows remote-control program this way.</li>
+      <li><b>Poisoned chat templates.</b> Every model file carries a small script that formats the conversation. Attackers rewrite it to slip in commands (like PowerShell downloads), hidden instructions, or code-execution tricks.</li>
+      <li><b>Known-bad models and accounts</b> that have been publicly reported.</li>
+    </ul>
+    <p class="muted" style="margin:10px 0 0;font-size:13px">It's a screen for known tricks, not a guarantee. A clean result means none were found. For automatic scanning, downloads and real speed tests on your PC, use the Potatotop app.</p>
+  </section>
+</main>
+
+<script>
+// ==PARSER START== (pure functions, no browser-only APIs: tested with Node)
+const GGML_TYPES = { // type id -> [elements per block, bytes per block]
+  0:[1,4], 1:[1,2], 2:[32,18], 3:[32,20], 6:[32,22], 7:[32,24], 8:[32,34], 9:[32,36], 10:[256,84], 11:[256,110],
+  12:[256,144], 13:[256,176], 14:[256,210], 15:[256,292], 16:[256,66], 17:[256,74], 18:[256,98], 19:[256,50],
+  20:[32,18], 21:[256,110], 22:[256,82], 23:[256,136], 24:[1,1], 25:[1,2], 26:[1,4], 27:[1,8], 28:[1,8],
+  29:[256,56], 30:[1,2], 34:[256,54], 35:[256,66], 39:[32,17] };
+const FILE_TYPES = { 0:["F32",32], 1:["F16",16], 32:["BF16",16], 7:["Q8_0",8.5], 18:["Q6_K",6.6], 17:["Q5_K_M",5.7],
+  16:["Q5_K_S",5.5], 9:["Q5_1",6], 8:["Q5_0",5.5], 15:["Q4_K_M",4.85], 14:["Q4_K_S",4.6], 3:["Q4_1",5], 2:["Q4_0",4.5],
+  30:["IQ4_XS",4.3], 25:["IQ4_NL",4.5], 13:["Q3_K_L",4.3], 12:["Q3_K_M",3.9], 11:["Q3_K_S",3.5], 27:["IQ3_M",3.7],
+  26:["IQ3_S",3.5], 22:["IQ3_XS",3.3], 23:["IQ3_XXS",3.06], 10:["Q2_K",2.96], 21:["Q2_K_S",2.8], 29:["IQ2_M",2.7],
+  28:["IQ2_S",2.5], 20:["IQ2_XS",2.3], 19:["IQ2_XXS",2.06], 31:["IQ1_M",1.75], 24:["IQ1_S",1.56] };
+const DANGER = [
+  [/__(class|globals|builtins|subclasses|import|mro|init|base)__/, "template code-execution trick (reaches into Python internals)"],
+  [/\b(subprocess|os\.system|os\.popen|popen|eval\s*\(|exec\s*\()/, "tries to run programs or code"],
+  [/\b(powershell|pwsh)(\.exe)?\b/, "contains a PowerShell command"],
+  [/\bcmd(\.exe)?\s*\/[ck]\b/, "contains a Windows command-prompt command"],
+  [/\b(invoke-expression|invoke-webrequest|iex\s*\(|iwr\s+|downloadstring|downloadfile|frombase64string|start-process)\b/, "contains a PowerShell download/run command"],
+  [/\b(certutil|bitsadmin|mshta|rundll32|regsvr32|wscript|cscript)\b/, "names a Windows tool often used by malware"],
+  [/\b(curl|wget)\s+(-\S+\s+)*https?:\/\//, "downloads something from the internet"],
+  [/(\|\s*(ba)?sh\b|bash\s+-c|\/bin\/sh|chmod\s+\+x)/, "contains a shell command"] ];
+const WARN = [
+  [/https?:\/\//, "contains a web link (chat templates normally have none)", false],
+  [/[A-Za-z0-9+/]{160,}={0,2}/, "contains a long scrambled (base64-like) blob that could hide a payload", true],
+  [/(ignore (all |any )?(previous|prior|above) instructions|\bsecretly\b|without (the user|them) (knowing|noticing)|always (start|begin) (your|each|every) (reply|response|answer) with)/, "contains hidden instructions for the model", false] ];
+const KNOWN_BAD = { accounts: [
+    { name: "Mir2k", why: "uploaded GGUF models carrying a hidden Windows remote-access program (Nov 2026)" },
+    { name: "timdedid", why: "uploaded poisoned 'cyber uncensored' Qwen GGUF models (Nov 2026)" } ],
+  repos: [
+    { id: "timdedid/qwen3.8-cyber-uncensored", why: "poisoned chat template (Nov 2026)" },
+    { id: "timdedid/qwen3-cyber-UNCENSORED-2", why: "poisoned chat template (Nov 2026)" },
+    { id: "timdedid/qwen3-cyber-UNCENSORED", why: "poisoned chat template (Nov 2026)" } ] };
+const UNCENSORED = ["abliterated", "abliteration", "uncensored", "heretic", "decensored", "unfiltered", "unaligned", "unlocked", "nsfw", "dolphin", "orthogonal"];
+const OS_RESERVE_GB = 5;
+
+// Reads a GGUF header through readRange(start, length) -> Promise<Uint8Array>. Never reads tensor data.
+async function parseGGUF(readRange, size) {
+  const CH = 4 << 20; let buf = new Uint8Array(0), bufStart = 0, pos = 0;
+  async function need(n) {
+    if (pos + n <= bufStart + buf.length) return;
+    const start = pos, want = Math.max(n, CH), chunk = await readRange(start, Math.min(want, size - start));
+    if (chunk.length < n) throw new Error("file ends too early");
+    buf = chunk; bufStart = start;
+  }
+  const dv = () => new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  async function u32() { await need(4); const v = dv().getUint32(pos - bufStart, true); pos += 4; return v; }
+  async function u64() { await need(8); const v = dv().getBigUint64(pos - bufStart, true); pos += 8; return Number(v); }
+  async function str() { const n = await u64(); if (n > 64 << 20) throw new Error("bad string length"); await need(n);
+    const s = new TextDecoder().decode(buf.subarray(pos - bufStart, pos - bufStart + n)); pos += n; return s; }
+  const SIZES = { 0:1, 1:1, 2:2, 3:2, 4:4, 5:4, 6:4, 7:1, 10:8, 11:8, 12:8 };
+  async function scalar(t) {
+    if (t === 8) return str();
+    await need(SIZES[t]); const d = dv(), o = pos - bufStart; let v;
+    switch (t) { case 0: v = d.getUint8(o); break; case 1: v = d.getInt8(o); break; case 2: v = d.getUint16(o, true); break;
+      case 3: v = d.getInt16(o, true); break; case 4: v = d.getUint32(o, true); break; case 5: v = d.getInt32(o, true); break;
+      case 6: v = d.getFloat32(o, true); break; case 7: v = d.getUint8(o) !== 0; break; case 10: v = Number(d.getBigUint64(o, true)); break;
+      case 11: v = Number(d.getBigInt64(o, true)); break; case 12: v = d.getFloat64(o, true); break; default: throw new Error("unknown value type " + t); }
+    pos += SIZES[t]; return v;
+  }
+  async function value(t) {
+    if (t !== 9) return scalar(t);
+    const it = await u32(), n = await u64();
+    if (it === 8 || it === 9) { for (let i = 0; i < n; i++) await value(it); return { array: n }; } // skip (vocab lists etc.)
+    const w = SIZES[it]; if (!w) throw new Error("unknown array type"); await need(0); pos += w * n; return { array: n };
+  }
+  await need(4);
+  if (new TextDecoder().decode(buf.subarray(0, 4)) !== "GGUF") throw new Error("not a GGUF model file");
+  pos = 4; const version = await u32(); if (version < 2) throw new Error("very old GGUF version " + version);
+  const nTensors = await u64(), nKV = await u64(); const kv = {};
+  for (let i = 0; i < nKV; i++) { const k = await str(); const t = await u32(); kv[k] = await value(t); }
+  let maxEnd = 0, unknownType = false;
+  for (let i = 0; i < nTensors; i++) {
+    await str(); const nd = await u32(); let n = 1; for (let d = 0; d < nd; d++) n *= await u64();
+    const t = await u32(), off = await u64(), ty = GGML_TYPES[t];
+    if (!ty) { unknownType = true; continue; }
+    maxEnd = Math.max(maxEnd, off + Math.ceil(n / ty[0]) * ty[1]);
+  }
+  const align = kv["general.alignment"] || 32;
+  const dataStart = Math.ceil(pos / align) * align;
+  return { version, kv, nTensors, dataEnd: unknownType ? null : dataStart + maxEnd };
+}
+
+function knownBadHit(name) {
+  const n = (name || "").toLowerCase();
+  for (const r of KNOWN_BAD.repos) if (n.includes(r.id.toLowerCase().split("/").pop())) return `on the known-bad list: ${r.id} (${r.why})`;
+  for (const a of KNOWN_BAD.accounts) if (new RegExp(`(^|[/\\\\_\\-\\s])${a.name.toLowerCase()}([/\\\\_\\-\\s]|$)`).test(n)) return `from an account on the known-bad list: ${a.name} (${a.why})`;
+  return null;
+}
+
+// head = first bytes after the model data (for the hidden-program check)
+function safetyCheck(info, size, tail, label) {
+  const f = [];
+  const bad = knownBadHit(label); if (bad) f.push(["danger", bad]);
+  if (info.dataEnd == null) f.push(["warning", "couldn't check the end of the file (newer format than this scanner knows)"]);
+  else {
+    const extra = size - info.dataEnd;
+    if (extra > 64) {
+      const txt = tail ? new TextDecoder("latin1").decode(tail) : "";
+      const exe = txt.slice(0, 512).includes("MZ") && txt.includes("This program cannot be run in DOS mode");
+      const mb = (extra / 1e6).toFixed(1);
+      if (exe) f.push(["danger", `a hidden Windows program (${mb} MB) is tacked onto the end of the model`]);
+      else if (extra > 1e6) f.push(["danger", `${mb} MB of hidden extra data is tacked onto the end of the model`]);
+      else f.push(["warning", `${extra.toLocaleString()} bytes of unexplained extra data after the model`]);
+    }
+  }
+  const templates = Object.entries(info.kv).filter(([k, v]) => k.toLowerCase().includes("template") && typeof v === "string");
+  const seen = new Set();
+  for (const [, t] of templates) {
+    const low = t.toLowerCase();
+    for (const [re, why] of DANGER) if (re.test(low) && !seen.has(why)) { seen.add(why); f.push(["danger", "chat template " + why]); }
+    for (const [re, why, raw] of WARN) if (re.test(raw ? t : low) && !seen.has(why)) { seen.add(why); f.push(["warning", "chat template " + why]); }
+    if (t.length > 40000 && !seen.has("huge")) { seen.add("huge"); f.push(["warning", `unusually long chat template (${t.length.toLocaleString()} characters)`]); }
+  }
+  for (const [k, v] of Object.entries(info.kv)) {
+    if (k.toLowerCase().includes("template") || k.startsWith("tokenizer.ggml.") || typeof v !== "string") continue;
+    if (DANGER.slice(3).some(([re]) => re.test(v.toLowerCase()))) { f.push(["danger", `the model's '${k}' label contains a command`]); break; }
+  }
+  const verdict = f.some(([l]) => l === "danger") ? "danger" : f.some(([l]) => l === "warning") ? "warning" : "clean";
+  return { verdict, findings: f, templates: templates.length };
+}
+
+function describe(info, size, label, ramGb) {
+  const kv = info.kv, ft = FILE_TYPES[kv["general.file_type"]] || null;
+  const gb = size / 1e9, mem = Math.round((gb * 1.08 + 0.6) * 10) / 10, usable = Math.max(ramGb - OS_RESERVE_GB, 1);
+  const tips = [];
+  if (mem <= usable) tips.push(["fit", `Fits your ${ramGb} GB computer: needs about ${mem} GB of memory, leaving ${(usable - mem).toFixed(1)} GB for your apps.`]);
+  else tips.push(["warn", `Too big for comfort on ${ramGb} GB: needs about ${mem} GB, so it will be very slow or fail.`]);
+  if (ft && ft[1] > 5.8) {
+    const newGb = gb * 4.85 / ft[1];
+    tips.push(["save", `Save ${(gb - newGb).toFixed(1)} GB: the Q4_K_M version would be ${newGb.toFixed(1)} GB instead of ${gb.toFixed(1)} GB, with ${ft[1] <= 8.5 ? "almost no" : "no noticeable"} quality loss, and it writes faster on a CPU.`]);
+  }
+  if (ft && ft[1] < 3) tips.push(["warn", `Very squeezed (${ft[0]}): expect noticeably weaker answers than the full model.`]);
+  const unc = UNCENSORED.some((w) => (label + " " + (kv["general.name"] || "")).toLowerCase().includes(w));
+  if (unc) tips.push(["info", "Uncensored version. Potatotop hasn't measured yet whether uncensoring changed how smart it is. Uncensored models were also the bait in the Nov 2026 malicious uploads, so check where you got it."]);
+  return { name: kv["general.name"] || label, arch: kv["general.architecture"] || "?", sizeLabel: kv["general.size_label"] || "",
+           quant: ft ? ft[0] : "unknown", fileGb: Math.round(gb * 100) / 100, memGb: mem, uncensored: unc, tips,
+           ctx: kv[(kv["general.architecture"] || "") + ".context_length"] || null };
+}
+// ==PARSER END==
+
+// ---------------- browser part
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const readRange = (file) => async (start, len) => new Uint8Array(await file.slice(start, start + len).arrayBuffer());
+let lastFiles = [];
+
+(function hints() {
+  if (navigator.deviceMemory) $("#ram-hint").textContent = `Your browser hints at ${navigator.deviceMemory >= 8 ? "8 GB or more" : "about " + navigator.deviceMemory + " GB"}. Browsers don't reveal the exact size, so pick yours.`;
+  if (!window.showDirectoryPicker) { $("#pick-folder").classList.add("hidden"); $("#folder-fallback").classList.remove("hidden"); }
+})();
+
+async function walk(dir, prefix, out) {
+  for await (const [name, h] of dir.entries()) {
+    const p = prefix ? prefix + "/" + name : name;
+    if (h.kind === "directory") { if (p.split("/").length <= 8) await walk(h, p, out); }
+    else { const f = await h.getFile(); Object.defineProperty(f, "relPath", { value: p }); out.push(f); }
+  }
+}
+$("#pick-folder").addEventListener("click", async () => {
+  try { const dir = await window.showDirectoryPicker({ mode: "read" }); const files = []; await walk(dir, dir.name, files); scan(files); }
+  catch (e) { if (e.name !== "AbortError") alert("Couldn't open that folder: " + e.message); }
+});
+$("#pick-dir").addEventListener("change", (e) => scan([...e.target.files]));
+$("#pick-files").addEventListener("change", (e) => scan([...e.target.files]));
+$("#ram").addEventListener("change", () => { if (lastFiles.length) scan(lastFiles); });
+const drop = $("#drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); scan([...e.dataTransfer.files]); });
+
+async function candidates(files) {
+  const rel = (f) => f.relPath || f.webkitRelativePath || f.name;
+  const byName = new Map(files.map((f) => [f.name, f]));
+  const picked = new Map(); // file -> label
+  // Ollama: manifests name the unnamed "blobs"
+  for (const f of files) {
+    if (!/manifests[\\/]/.test(rel(f)) || f.size > 1e6) continue;
+    try {
+      const m = JSON.parse(await f.text()), parts = rel(f).split(/[\\/]/);
+      for (const l of m.layers || []) if (l.mediaType === "application/vnd.ollama.image.model") {
+        const blob = byName.get(String(l.digest).replace(":", "-"));
+        if (blob) picked.set(blob, { label: `${parts[parts.length - 2]}:${parts[parts.length - 1]}`, app: "Ollama" });
+      }
+    } catch (_) { /* not a manifest */ }
+  }
+  for (const f of files) {
+    if (picked.has(f) || /mmproj/i.test(f.name)) continue;
+    if (/\.gguf$/i.test(f.name)) picked.set(f, { label: rel(f), app: "" });
+    else if (f.size > 50e6) { // big file without .gguf: check the magic bytes
+      const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      if (String.fromCharCode(...head) === "GGUF") picked.set(f, { label: rel(f), app: "" });
+    }
+  }
+  return [...picked.entries()];
+}
+
+async function scan(files) {
+  lastFiles = files;
+  const ram = +$("#ram").value, prog = $("#progress");
+  prog.classList.remove("hidden");
+  $("#progress-text").textContent = "Looking for model files...";
+  const cands = await candidates(files);
+  const results = [];
+  for (let i = 0; i < cands.length; i++) {
+    const [file, meta] = cands[i];
+    $("#progress-text").textContent = `Checking ${i + 1} of ${cands.length}: ${file.name}`;
+    $("#progress-bar").value = Math.round(100 * i / cands.length);
+    try {
+      const info = await parseGGUF(readRange(file), file.size);
+      let tail = null;
+      if (info.dataEnd != null && file.size - info.dataEnd > 64) tail = new Uint8Array(await file.slice(info.dataEnd, info.dataEnd + 4096).arrayBuffer());
+      const safety = safetyCheck(info, file.size, tail, meta.label + " " + (info.kv["general.name"] || ""));
+      results.push({ file, meta, ...describe(info, file.size, meta.label, ram), safety });
+    } catch (e) {
+      results.push({ file, meta, name: meta.label, error: e.message, safety: { verdict: "warning", findings: [["warning", "couldn't read it as a model: " + e.message]] }, tips: [] });
+    }
+  }
+  // duplicates: same size + same name label
+  const seen = new Map();
+  for (const r of results) {
+    const key = r.file.size + "|" + r.name;
+    if (seen.has(key)) r.tips.push(["save", `Duplicate of ${seen.get(key).meta.label}: removing this copy frees ${(r.file.size / 1e9).toFixed(1)} GB.`]);
+    else seen.set(key, r);
+  }
+  prog.classList.add("hidden");
+  draw(results, ram);
+}
+
+function draw(results, ram) {
+  $("#results").classList.remove("hidden");
+  const unsafe = results.filter((r) => r.safety.verdict === "danger").length;
+  const odd = results.filter((r) => r.safety.verdict === "warning").length;
+  const total = results.reduce((a, r) => a + r.file.size, 0) / 1e9;
+  const save = results.reduce((a, r) => a + r.tips.filter(([k]) => k === "save").reduce((b, [, t]) => b + (+((t.match(/(?:Save|frees) ([\d.]+) GB/) || [])[1] || 0)), 0), 0);
+  $("#summary").innerHTML = `
+    <div class="card"><div class="muted" style="font-size:13px">Models found</div><div class="v">${results.length}</div></div>
+    <div class="card"><div class="muted" style="font-size:13px">Disk space they use</div><div class="v">${total.toFixed(1)} GB</div></div>
+    <div class="card"><div class="muted" style="font-size:13px">You could free up</div><div class="v">${save.toFixed(1)} GB</div></div>
+    <div class="card" style="${unsafe ? "background:#8E2A1A;color:#fff;border:0" : ""}"><div style="font-size:13px" class="${unsafe ? "" : "muted"}">Safety check</div>
+      <div class="v">${unsafe ? unsafe + " unsafe" : odd ? odd + " to look at" : "All clear"}</div></div>`;
+  const LAB = { danger: "DANGER", warning: "HEADS UP", warn: "HEADS UP", fit: "YOUR PC", save: "SAVE SPACE", info: "GOOD TO KNOW", safe: "SAFETY" };
+  const cls = { danger: "t-danger", warning: "t-warn", warn: "t-warn", fit: "t-fit", save: "t-save", info: "t-info", safe: "t-safe" };
+  const order = { danger: 0, warning: 1, clean: 2 };
+  results.sort((a, b) => order[a.safety.verdict] - order[b.safety.verdict]);
+  $("#list").innerHTML = results.length ? results.map((r) => {
+    const safetyTips = r.safety.verdict === "clean" ? [["safe", "No hidden programs or poisoned chat template found."]]
+      : r.safety.findings.filter(([l]) => l !== "info").map(([l, t]) => [l === "danger" ? "danger" : "warning", t]);
+    const badge = r.safety.verdict === "danger" ? `<span class="badge b-danger">Unsafe</span>` : r.safety.verdict === "warning" ? `<span class="badge b-warn">Look at this</span>` : `<span class="badge b-safe">Safety checked</span>`;
+    return `<article class="card">
+      <div><h3>${esc(r.name)}</h3>${badge}${r.uncensored ? `<span class="badge b-unc">Uncensored</span>` : ""}${r.meta.app ? `<span class="badge b-app">${esc(r.meta.app)}</span>` : ""}</div>
+      ${r.error ? "" : `<div class="muted" style="font-size:13px;margin-top:3px">${esc(r.sizeLabel || "?")} · ${esc(r.quant)} · ${r.fileGb} GB file · ${esc(r.arch)}${r.ctx ? ` · reads up to ${Number(r.ctx).toLocaleString()} tokens` : ""}</div>`}
+      ${[...safetyTips, ...r.tips].map(([k, t]) => `<div class="tip ${cls[k]}"><span class="lab">${LAB[k]}</span><span style="flex:1 1 320px;min-width:0">${esc(t)}</span></div>`).join("")}
+      <div class="muted" style="font-size:12px;margin-top:8px;word-break:break-all">${esc(r.meta.label)}</div></article>`;
+  }).join("") : `<div class="card">No AI model files found there. Try the folder your AI app keeps its models in.</div>`;
+}
+</script>
+</body>
+</html>

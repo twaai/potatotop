@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potatotop: the best AI for your potato</title>
+<style>
+  /* No outside fonts or scripts: everything stays on your PC. */
+  :root { --ground:#FBF6EC; --card:#FFFFFF; --line:#E6D8BF; --ink:#2B2118; --muted:#6B5A47; --skin:#3A2A1C;
+          --skin2:#4A3726; --cream:#F3E3C3; --sprout:#3B7330; --sprout-dark:#2C5824; --warm:#8A4A12; --blue:#24507E; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  h1,h2,h3,.round { font-family: "Segoe UI Variable Display","Segoe UI Rounded","Segoe UI",system-ui,sans-serif; }
+  header { background:var(--skin); color:var(--ground); padding:14px 24px; }
+  .wrap { max-width:1200px; margin:0 auto; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand b { font-size:26px; font-weight:800; letter-spacing:-0.01em; }
+  .brand small { display:block; color:#E8D9BE; font-size:13px; }
+  nav { display:flex; gap:8px; flex-wrap:wrap; }
+  nav button { min-height:44px; padding:0 18px; border-radius:10px; border:1px solid #6B5440; background:transparent;
+               color:var(--ground); font:600 14px inherit; cursor:pointer; }
+  nav button[aria-pressed="true"] { background:var(--ground); color:var(--skin); border-color:var(--ground); }
+  main { max-width:1200px; margin:0 auto; padding:28px 24px 64px; display:flex; flex-direction:column; gap:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 22px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+  .muted { color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { min-height:44px; padding:0 16px; border-radius:999px; border:1px solid #CDB894; background:#fff; color:var(--skin);
+          font:600 15px inherit; cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--skin); color:var(--ground); border-color:var(--skin); }
+  .chip.job[aria-pressed="true"] { background:var(--sprout); border-color:var(--sprout); }
+  .btn { min-height:44px; padding:0 18px; border-radius:11px; border:1px solid var(--skin); background:#fff; color:var(--skin);
+         font:600 14px inherit; cursor:pointer; }
+  .btn.go { background:var(--sprout); border-color:var(--sprout); color:#fff; }
+  .btn.ghost { background:transparent; color:var(--ground); border-color:#8A6A3F; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .btn:focus-visible, .chip:focus-visible, nav button:focus-visible { outline:3px solid #E39B3B; outline-offset:2px; }
+  .hero { background:var(--skin); color:var(--ground); border-radius:22px; padding:26px; display:flex; flex-wrap:wrap; gap:26px; }
+  .hero h2 { margin:4px 0 6px; font-size:38px; line-height:1.05; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#E8D9BE; }
+  .stats { flex:1 1 380px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .stat { background:var(--skin2); border-radius:14px; padding:14px 16px; }
+  .stat .k { font-size:13px; color:#E8D9BE; } .stat .v { font-size:26px; font-weight:700; } .stat .s { font-size:13px; color:var(--cream); }
+  .model { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+  .rank { width:40px; height:40px; border-radius:50%; background:var(--cream); display:flex; align-items:center;
+          justify-content:center; font-weight:800; flex:0 0 auto; }
+  .grow { flex:2 1 220px; min-width:0; }
+  .cell { flex:1 1 120px; min-width:0; } .cell .k { font-size:12px; color:var(--muted); } .cell .v { font-weight:600; }
+  .badge { font-size:12px; font-weight:700; padding:2px 9px; border-radius:999px; margin-left:6px; white-space:nowrap; }
+  .b-tested { background:#E3F1DC; color:var(--sprout-dark); } .b-est { background:#F1E7D4; color:#5A4630; }
+  .b-unc { background:#F3E0D3; color:#7A3A12; }
+  .meter { height:10px; background:#F1E7D4; border-radius:6px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--sprout); border-radius:6px; }
+  .dashed { background:#FFFDF8; border:1px dashed #CDB894; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+  .soft { background:#F6EFE2; border-radius:14px; padding:14px 16px; }
+  .tip { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; }
+  .tip .lab { font-size:12px; font-weight:800; letter-spacing:.04em; min-width:96px; }
+  .t-best { background:#E3F1DC; } .t-best .lab { color:var(--sprout-dark); }
+  .t-better { background:#E4ECF6; } .t-better .lab { color:var(--blue); }
+  .t-save { background:#FBEBD9; } .t-save .lab { color:var(--warm); }
+  .t-warn { background:#F8E1DC; } .t-warn .lab { color:#8E2A1A; }
+  .t-info { background:#F4EFE6; } .t-info .lab { color:#5A4630; }
+  .t-danger { background:#8E2A1A; color:#fff; } .t-danger .lab { color:#FFD9D1; }
+  .t-safe { background:#EEF6EA; } .t-safe .lab { color:var(--sprout-dark); }
+  .b-danger { background:#8E2A1A; color:#fff; } .b-safe { background:#E3F1DC; color:var(--sprout-dark); }
+  input[type=text] { min-height:46px; border-radius:11px; border:1px solid #CDB894; padding:0 14px; font:inherit; background:#fff; color:var(--ink); }
+  input[type=text]:focus-visible { outline:3px solid #E39B3B; outline-offset:1px; }
+  .summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .summary .v { font-size:32px; font-weight:800; }
+  #job { position:sticky; bottom:16px; background:var(--skin); color:var(--ground); border-radius:18px; padding:18px 20px;
+         box-shadow:0 10px 30px rgba(43,33,24,.25); display:none; }
+  #job .meter { background:var(--skin2); margin:10px 0; } #job .meter i { background:#8FD17A; }
+  .reply { background:var(--skin2); border-radius:12px; padding:12px 14px; margin-top:10px; font-style:italic; color:var(--cream); }
+  h2.sec { margin:0; font-size:22px; }
+  .hidden { display:none !important; }
+  @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .4s ease; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 22c0-8 6.5-14 15-14 7.5 0 12 5 12 12 0 8-6.5 14-15.5 14C11.5 34 7 29 7 22z" fill="#D9B47A" stroke="#F3E3C3" stroke-width="1.5"/><circle cx="16" cy="19" r="1.4" fill="#8A6A3F"/><circle cx="25" cy="24" r="1.4" fill="#8A6A3F"/><circle cx="20" cy="29" r="1.1" fill="#8A6A3F"/><circle cx="28" cy="16" r="1" fill="#8A6A3F"/><path d="M22 8c0-3 2.5-5 5.5-5" stroke="#8FD17A" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Potatotop</b><small>The best AI for your potato. No GPU. CPU only.</small></div>
+    </div>
+    <nav aria-label="Screens">
+      <button type="button" data-tab="best" aria-pressed="true">Best for my potato</button>
+      <button type="button" data-tab="mine" aria-pressed="false">My models</button>
+      <button type="button" id="quit" aria-label="Quit Potatotop">Quit</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="card row" aria-labelledby="potato-h" style="justify-content:space-between">
+    <div style="flex:1 1 320px;min-width:0">
+      <h2 id="potato-h" class="sec">Your potato</h2>
+      <p class="muted" id="potato-line" style="margin:6px 0 0">Scanning...</p>
+    </div>
+    <div style="flex:1 1 420px;min-width:0" id="ram-box">
+      <div id="ram-label" class="muted" style="font-size:13px;font-weight:600;margin-bottom:8px">Memory (RAM). Try others to see what a bigger potato gets.</div>
+      <div class="chips" role="group" aria-labelledby="ram-label" id="ram-chips"></div>
+    </div>
+  </section>
+
+  <!-- BEST FOR MY POTATO -->
+  <div id="tab-best" style="display:flex;flex-direction:column;gap:24px">
+    <section aria-labelledby="job-label" style="display:flex;flex-direction:column;gap:10px">
+      <h2 id="job-label" class="sec" style="font-size:18px">What do you want it for?</h2>
+      <div class="chips" role="group" aria-labelledby="job-label" id="job-chips"></div>
+    </section>
+    <section id="hero"></section>
+    <section aria-labelledby="rank-h" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <h2 id="rank-h" class="sec">Ranked for your potato</h2>
+        <span class="muted" style="font-size:13px">Tested = measured on a real CPU-only laptop · Estimate = predicted from the model's spec sheet</span>
+      </div>
+      <div id="ranked" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section aria-labelledby="unt-h" style="display:flex;flex-direction:column;gap:10px">
+      <h2 id="unt-h" class="sec" style="font-size:20px">Fits your potato, not tested yet</h2>
+      <p class="muted" style="margin:0;font-size:14px">These should fit, at roughly the speed shown (estimated from spec sheets). Their quality isn't measured yet. "Get it" downloads one and checks it runs on your PC.</p>
+      <div id="untested" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section aria-labelledby="big-h" style="display:flex;flex-direction:column;gap:10px">
+      <h2 id="big-h" class="sec" style="font-size:20px">Too big for this potato</h2>
+      <div class="grid3" id="toobig"></div>
+    </section>
+    <section class="card" aria-labelledby="chk-h" style="display:flex;flex-direction:column;gap:12px">
+      <h2 id="chk-h" class="sec" style="font-size:20px">Check any model</h2>
+      <p class="muted" style="margin:0;font-size:14px">Paste a Hugging Face link. Potatotop checks it against the known-bad list and estimates whether it runs on your potato, without downloading anything.</p>
+      <form id="chk-form" class="row" style="gap:10px">
+        <label for="chk-in" class="hidden">Hugging Face model link</label>
+        <input type="text" id="chk-in" placeholder="huggingface.co/Qwen/Qwen3.5-9B" style="flex:1 1 360px;min-width:0" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn go">Check it</button>
+      </form>
+      <div id="chk-out"></div>
+    </section>
+  </div>
+
+  <!-- MY MODELS -->
+  <div id="tab-mine" class="hidden" style="display:flex;flex-direction:column;gap:20px">
+    <div class="summary" id="mine-summary"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="chips" role="group" aria-label="Show" id="mine-filters"></div>
+      <div class="row" style="gap:12px">
+        <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer">
+          <input type="checkbox" id="dl" style="width:20px;height:20px"> Also look in my Downloads folder
+        </label>
+        <button type="button" class="btn" id="rescan">Scan again</button>
+      </div>
+    </div>
+    <div id="mine-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    <details class="card" style="padding:14px 18px">
+      <summary style="cursor:pointer;font-weight:600;min-height:28px">Where Potatotop looked</summary>
+      <ul id="looked" style="margin:10px 0 0;padding-left:20px"></ul>
+    </details>
+    <p class="muted" style="margin:0;font-size:13px">Potatotop only reads and suggests. "Remove" sends a file to the Recycle Bin, and always asks first.</p>
+  </div>
+
+  <section id="job" role="status" aria-live="polite"></section>
+
+  <section class="card" aria-labelledby="priv-h" style="background:#FFFDF8">
+    <h2 id="priv-h" class="sec" style="font-size:17px">Your privacy</h2>
+    <ul class="muted" style="margin:8px 0 0;padding-left:20px;font-size:14px">
+      <li>Everything runs on this PC. Your computer's details and your list of models are never sent anywhere.</li>
+      <li>The scan reads only the label at the start of AI model files, in AI app folders. Your Downloads folder is only checked if you tick the box, and only files ending in .gguf.</li>
+      <li>The internet is used only to download a model when you press "Get it" (from Hugging Face). Model estimates are saved on this PC.</li>
+      <li>No accounts, no tracking, no outside fonts or scripts. This page only works from this computer, and file paths hide your user name.</li>
+      <li>Safety: every model file is checked for hidden programs and poisoned chat templates (the tricks used by the malicious models found on Hugging Face in Nov 2026) before Potatotop ever runs it. It's a screen for known tricks, not a guarantee.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const api = (p, body) => fetch(p, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then((r) => r.json());
+const verdict = (s) => s >= 15 ? "fast typist" : s >= 7 ? "comfortable to read" : s >= 3 ? "slow but usable" : "very slow";
+const words = (s) => "~" + (s >= 10 ? s.toFixed(0) : s.toFixed(1)) + " words/s";
+let P = null, ram = null, job = "all", mineFilter = "all", mine = null, jobTimer = null;
+const JOBS = [["all", "All-rounder"], ["homework", "Homework & questions"], ["coding", "Coding"], ["speed", "Fast chat"]];
+
+async function init() {
+  P = await api("/api/potato");
+  ram = P.ram_gb;
+  $("#potato-line").textContent = `${P.cpu} · ${P.threads} threads · ${P.ram_gb} GB memory (${P.free_now_gb} GB free right now) · ${P.disk_free_gb} GB free disk · no graphics card needed`;
+  drawChips(); loadRank();
+}
+function drawChips() {
+  const tiers = [...new Set([8, 16, 32, 64, 128, P.ram_gb])].sort((a, b) => a - b);
+  $("#ram-chips").innerHTML = tiers.map((t) => `<button type="button" class="chip" data-ram="${t}" aria-pressed="${t === ram}">${t} GB${t === P.ram_gb ? " (yours)" : ""}</button>`).join("");
+  $("#job-chips").innerHTML = JOBS.map(([id, l]) => `<button type="button" class="chip job" data-job="${id}" aria-pressed="${id === job}">${l}</button>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ram) { ram = +b.dataset.ram; drawChips(); loadRank(); }
+  else if (b.dataset.job) { job = b.dataset.job; drawChips(); loadRank(); }
+  else if (b.dataset.tab) { showTab(b.dataset.tab); }
+  else if (b.dataset.get) { getIt(b.dataset.get, b.dataset.name); }
+  else if (b.dataset.mf) { mineFilter = b.dataset.mf; drawMine(); }
+  else if (b.dataset.trash) { trash(b.dataset.trash, b.dataset.name); }
+  else if (b.dataset.ollama) { toOllama(b.dataset.ollama, b.dataset.name, b); }
+  else if (b.id === "rescan") { loadMine(); }
+  else if (b.id === "quit") { quitApp(); }
+  else if (b.id === "cancel-job") { api("/api/cancel", { id: b.dataset.id }); }
+  else if (b.id === "close-job") { $("#job").style.display = "none"; }
+});
+function showTab(t) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === t));
+  $("#tab-best").classList.toggle("hidden", t !== "best"); $("#tab-mine").classList.toggle("hidden", t !== "mine");
+  $("#ram-box").classList.toggle("hidden", t !== "best");
+  if (t === "mine" && !mine) loadMine();
+}
+
+async function loadRank() {
+  const R = await api(`/api/rank?ram=${ram}&job=${job}`);
+  $("#rank-h").textContent = `Ranked for a ${R.ram_gb} GB potato · ${R.job_name}`;
+  const b = R.tested[0];
+  $("#hero").innerHTML = b ? `<div class="hero">
+      <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:8px">
+        <div class="eyebrow">Best pick for ${R.ram_gb === P.ram_gb ? "your" : "a " + R.ram_gb + " GB"} potato</div>
+        <h2>${esc(b.name)}</h2>
+        <div style="color:var(--cream)">by ${esc(b.maker)} · ${esc(b.good)}</div>
+        <div class="row" style="gap:10px;margin-top:6px">
+          <button type="button" class="btn go" data-get="${esc(b.repo)}" data-name="${esc(b.name)}">Get it: download and check it runs</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Writes</div><div class="v">${words(b.speed)}</div><div class="s">${verdict(b.speed)}</div></div>
+        <div class="stat"><div class="k">Memory it uses</div><div class="v">${b.mem_gb} GB</div><div class="s">leaves ${Math.max(0, (R.usable_gb - b.mem_gb)).toFixed(1)} GB for your apps</div></div>
+        <div class="stat"><div class="k">Homework (science quiz)</div><div class="v">${b.science.toFixed(0)}%</div></div>
+        <div class="stat"><div class="k">Coding (works first try)</div><div class="v">${b.coding.toFixed(0)}%</div></div>
+      </div></div>` : `<div class="card">Nothing we've tested fits a ${R.ram_gb} GB potato yet.</div>`;
+  $("#ranked").innerHTML = R.tested.map((m, i) => `<div class="card model">
+      <div class="rank">${i + 1}</div>
+      <div class="grow"><div><b style="font-size:17px">${esc(m.name)}</b><span class="badge b-tested">Tested</span></div>
+        <div class="muted" style="font-size:13px">${esc(m.maker)} · ${esc(m.good)}</div></div>
+      <div class="cell"><div class="k">Memory: ${m.mem_gb} of ${R.usable_gb} GB free</div><div class="meter"><i style="width:${Math.min(100, Math.round(100 * m.mem_gb / R.usable_gb))}%"></i></div></div>
+      <div class="cell"><div class="k">Speed</div><div class="v">${words(m.speed)}</div></div>
+      <div class="cell"><div class="k">${esc(R.job_name === "All-rounder" ? "Potato score" : R.job_name)}</div><div class="v">${esc(m.score_text)}</div></div>
+      <button type="button" class="btn" data-get="${esc(m.repo)}" data-name="${esc(m.name)}">Get it</button></div>`).join("");
+  $("#untested").innerHTML = R.untested.length ? R.untested.map((m) => `<div class="card dashed model">
+      <div class="grow"><b>${esc(m.name)}</b><span class="badge b-est">Estimate</span><div class="muted" style="font-size:13px">${esc(m.maker)} · ${esc(m.good)}</div></div>
+      <div class="cell">Needs ${m.mem_gb} GB</div>
+      <div class="cell">About ${words(m.speed)} <span class="muted">(${verdict(m.speed)})</span></div>
+      <button type="button" class="btn" data-get="${esc(m.repo)}" data-name="${esc(m.name)}">Get it</button></div>`).join("")
+    : `<p class="muted" style="margin:0">${R.estimating ? "Reading spec sheets from Hugging Face..." : "None right now."}</p>`;
+  $("#toobig").innerHTML = R.too_big.map((m) => `<div class="soft"><b>${esc(m.name)}</b>
+      <div class="muted" style="font-size:13px">Needs ${m.mem_gb} GB · ${esc(m.need || "")}${m.squeeze ? ` · squeezed (${esc(m.squeeze)}) it would fit, with quality loss` : ""}</div></div>`).join("");
+  if (R.estimating) setTimeout(loadRank, 4000);
+}
+
+async function getIt(repo, name) {
+  const { id } = await api("/api/get", { repo, name });
+  const box = $("#job"); box.style.display = "block";
+  clearInterval(jobTimer);
+  const draw = async () => {
+    const j = await api(`/api/job?id=${id}`);
+    const bar = j.progress != null && !j.done ? `<div class="meter"><i style="width:${j.progress}%"></i></div>` : "";
+    const eta = j.eta ? ` · about ${Math.ceil(j.eta / 60)} min left` : "";
+    box.innerHTML = `<div class="row" style="justify-content:space-between"><b class="round" style="font-size:18px">${esc(j.name)}</b>
+        ${j.done ? `<button type="button" class="btn ghost" id="close-job">Close</button>` : `<button type="button" class="btn ghost" id="cancel-job" data-id="${id}">Cancel</button>`}</div>
+      <div style="margin-top:6px">${esc(j.step)}${eta}</div>${bar}
+      ${j.source ? `<div style="font-size:13px;color:#E8D9BE">From ${esc(j.source)} (${j.size_gb} GB)</div>` : ""}
+      ${j.safety === "clean" ? `<div style="font-size:13px;color:#A8E08F;margin-top:6px">Safety check passed: no hidden programs or poisoned chat template found.</div>` : ""}
+      ${j.safety === "warning" ? `<div style="font-size:13px;color:#FFD08A;margin-top:6px">Safety heads-up: ${esc((j.safety_findings || []).join("; "))}</div>` : ""}
+      ${j.reply ? `<div class="reply">It said: "${esc(j.reply)}"</div>` : ""}
+      ${j.done && j.ok ? `<div class="row" style="gap:10px;margin-top:12px">
+          ${P.ollama ? `<button type="button" class="btn go" data-ollama="${esc(j.path)}" data-name="${esc(j.name)}">Add to Ollama</button>` : ""}
+          <span style="font-size:13px;color:#E8D9BE">Saved in ${esc(j.shown_path)}. LM Studio can open it from there too.</span></div>` : ""}`;
+    if (j.done) { clearInterval(jobTimer); mine = null; }
+  };
+  draw(); jobTimer = setInterval(draw, 1500);
+}
+async function toOllama(path, name, btn) {
+  btn.disabled = true; btn.textContent = "Adding to Ollama...";
+  const r = await api("/api/ollama", { path, name });
+  btn.textContent = r.ok ? "Added to Ollama" : "Try again";
+  btn.disabled = r.ok;
+  btn.insertAdjacentHTML("afterend", `<div style="flex-basis:100%;font-size:14px">${esc(r.msg)}</div>`);
+}
+
+async function loadMine() {
+  $("#mine-list").innerHTML = `<p class="muted">Looking through your AI apps (Ollama, LM Studio, Jan, GPT4All, Hugging Face)${$("#dl").checked ? " and Downloads" : ""}...</p>`;
+  mine = await api("/api/mymodels" + ($("#dl").checked ? "?downloads=1" : ""));
+  drawMine();
+}
+function drawMine() {
+  $("#looked").innerHTML = (mine.looked_in || []).map((l) => `<li>${esc(l.app)}: ${esc(l.folder)}${l.exists ? "" : ' <span class="muted">(not on this PC)</span>'}</li>`).join("");
+  const ms = mine.models.filter((m) => !m.error);
+  const up = ms.filter((m) => m.tips.some((t) => t.kind === "better")).length;
+  $("#mine-summary").innerHTML = `
+    <div class="card"><div class="muted" style="font-size:13px">Models found on this PC</div><div class="v round">${ms.length}</div></div>
+    <div class="card"><div class="muted" style="font-size:13px">Disk space they use</div><div class="v round">${mine.total_gb} GB</div></div>
+    <div class="card" style="background:var(--skin);color:var(--ground);border:0"><div style="font-size:13px;color:#E8D9BE">You could free up</div><div class="v round" style="color:#A8E08F">${mine.can_save_gb} GB</div></div>
+    <div class="card"><div class="muted" style="font-size:13px">Upgrades available</div><div class="v round">${up}</div></div>
+    <div class="card" style="${mine.unsafe ? "background:#8E2A1A;color:#fff;border:0" : ""}"><div style="font-size:13px" class="${mine.unsafe ? "" : "muted"}">Safety check</div>
+      <div class="v round">${mine.unsafe ? mine.unsafe + " unsafe" : mine.suspicious ? mine.suspicious + " to look at" : "All clear"}</div></div>`;
+  const F = [["all", "Everything"], ["save", "Can save space"], ["better", "Upgrades"], ["uncensored", "Uncensored"]];
+  $("#mine-filters").innerHTML = F.map(([id, l]) => `<button type="button" class="chip" data-mf="${id}" aria-pressed="${id === mineFilter}">${l}</button>`).join("");
+  const shown = ms.filter((m) => mineFilter === "all" || (mineFilter === "uncensored" ? m.uncensored : m.tips.some((t) => t.kind === mineFilter)));
+  const LAB = { danger: "DANGER", safe: "SAFETY", best: "BEST", better: "UPGRADE", save: "SAVE SPACE", warn: "HEADS UP", info: "GOOD TO KNOW" };
+  $("#mine-list").innerHTML = shown.length ? shown.map((m) => `<article class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <div style="min-width:0"><h3 style="margin:0;font-size:18px;display:inline">${esc(m.display)}</h3>
+          ${m.safety === "danger" ? `<span class="badge b-danger">Unsafe</span>` : m.safety === "clean" ? `<span class="badge b-safe">Safety checked</span>` : ""}
+          ${m.uncensored ? `<span class="badge b-unc">Uncensored</span>` : ""}<span class="badge b-est">${esc(m.app)}</span>
+          <div class="muted" style="font-size:13px;margin-top:3px">${esc(m.size_label || "?")} · ${esc(m.quant)} · ${m.file_gb} GB file · needs ~${m.mem_gb} GB memory</div></div>
+        <div class="row" style="gap:8px">
+          ${P.ollama && m.app !== "Ollama" ? `<button type="button" class="btn" data-ollama="${esc(m.path)}" data-name="${esc(m.display)}">Add to Ollama</button>` : ""}
+          ${m.app !== "Ollama" ? `<button type="button" class="btn" data-trash="${esc(m.path)}" data-name="${esc(m.display)}">Remove</button>` : ""}
+        </div>
+      </div>
+      ${m.tips.map((t) => `<div class="tip t-${t.kind}"><span class="lab">${LAB[t.kind] || t.kind}</span><span style="flex:1 1 360px;min-width:0">${esc(t.text)}</span></div>`).join("")}
+      <div class="muted" style="font-size:12px;word-break:break-all">${esc(m.shown_path || "")}</div></article>`).join("")
+    : `<p class="muted">${ms.length ? "Nothing in this group. Nice and tidy." : "No AI models found on this PC yet. Pick one on the \"Best for my potato\" screen."}</p>`;
+}
+async function trash(path, name) {
+  if (!confirm(`Move "${name}" to the Recycle Bin?\n\nYou can restore it from the Recycle Bin later.`)) return;
+  const r = await api("/api/trash", { path });
+  alert(r.msg); if (r.ok) loadMine();
+}
+$("#chk-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = $("#chk-out");
+  out.innerHTML = `<p class="muted" style="margin:0">Reading its public spec sheet...</p>`;
+  const r = await api("/api/check?repo=" + encodeURIComponent($("#chk-in").value.trim()));
+  if (!r.ok) { out.innerHTML = `<p style="margin:0">${esc(r.msg)}</p>`; return; }
+  const bad = r.bad ? `<div class="tip t-danger"><span class="lab">DANGER</span><span>Don't download this: ${esc(r.bad)}.</span></div>`
+                    : `<div class="tip t-safe"><span class="lab">SAFETY</span><span>Not on the known-bad list. Potatotop will still check the actual file before running it if you get it.</span></div>`;
+  const est = r.est_error ? `<p class="muted" style="margin:0">${esc(r.est_error)}</p>` : `
+    <div class="row" style="gap:12px">
+      <div class="cell"><div class="k">Size</div><div class="v">${r.total_b}B${r.active_b < r.total_b * 0.8 ? ` (uses ~${r.active_b}B per word)` : ""}</div></div>
+      <div class="cell"><div class="k">Normal laptop copy</div><div class="v">${r.q4_file_gb} GB file, needs ~${r.mem_gb} GB</div></div>
+      <div class="cell"><div class="k">On a CPU laptop</div><div class="v">${words(r.speed)} <span class="muted">(${verdict(r.speed)})</span></div></div>
+    </div>
+    <div class="tip ${r.fits_yours ? "t-best" : "t-warn"}"><span class="lab">${r.fits_yours ? "FITS" : "TOO BIG"}</span><span>${r.fits_yours ? `Fits your ${r.yours} GB potato.` : `Too big for your ${r.yours} GB potato at normal quality.${r.squeeze ? ` A squeezed ${esc(r.squeeze)} copy would fit, but expect weaker answers.` : ""}`}</span></div>
+    <div class="muted" style="font-size:13px">Best version for each computer: ${Object.entries(r.tiers).map(([t, q]) => `${t} GB: ${q || "no"}`).join(" · ")} · Estimate confidence: ${esc(r.confidence)}</div>`;
+  out.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px"><b>${esc(r.repo)}</b>${bad}${est}</div>`;
+});
+async function quitApp() {
+  if (!confirm("Quit Potatotop? Any download in progress will stop.")) return;
+  await api("/api/quit", {});
+  document.body.innerHTML = '<main><div class="card"><h2 class="sec">Potatotop has stopped.</h2><p class="muted">You can close this tab. Start it again any time with run_potatotop.</p></div></main>';
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potatotop whitepaper: honest AI model testing for ordinary computers</title>
+<meta name="description" content="How Potatotop tests AI models on CPU-only laptops, predicts fit and speed from spec sheets, screens model files for malicious tricks, and keeps your data private. Methods, results and limits.">
+<link rel="canonical" href="https://potatotop.twaaii.com/whitepaper">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Potatotop whitepaper (Onyx Lab, TWAAI)">
+<meta property="og:url" content="https://potatotop.twaaii.com/whitepaper">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Potatotop home"><img src="/favicon.svg" width="40" height="40" alt=""><b>Potatotop</b></a>
+    <nav class="main" aria-label="Main">
+      <a href="/scanner">Scan my models</a>
+      <a href="/whitepaper" aria-current="page">Whitepaper</a>
+      <a href="https://github.com/twaai/potatotop">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="content"><article class="paper">
+<h1>Potatotop: honest AI model testing for ordinary computers</h1>
+<p><strong>Onyx Lab · TWAAI · December 2026 · v0.1</strong></p>
+<h2>Abstract</h2>
+<p>Most AI leaderboards test models on expensive data-centre hardware. Most people own a laptop. Potatotop is an open-source toolkit, released under the MIT licence, that answers the questions ordinary people actually have about open-weight AI models. Will it run on my computer? How fast? How good is it? Is the file safe? It scores models on an ordinary CPU-only laptop, predicts how models too big to test would behave on other computers, checks model files for the malicious tricks found on Hugging Face in November 2026, and does all of this without sending anything about your computer to anyone.</p>
+<p>This paper describes what Potatotop does, how each part was measured, what the results are, and where its limits lie. All code, data recipes and tests are public at <a rel="noopener" href="https://github.com/twaai/potatotop">github.com/twaai/potatotop</a>.</p>
+<h2>1. The problem</h2>
+<p>Three gaps motivated Potatotop.</p>
+<ol>
+<li><strong>Nobody tests on potatoes.</strong> Public leaderboards measure models on GPUs. They rarely say whether a model fits in 16 GB of ordinary memory, or how many words a second it writes on a normal laptop processor.</li>
+<li><strong>Choosing is guesswork.</strong> A new model is released in dozens of versions: compressed, pruned, "distilled", "uncensored". People pick by download counts and Reddit posts.</li>
+<li><strong>Model files can be dangerous.</strong> On 26 November 2026, a scan of every public Hugging Face model repository reported five malicious GGUF files, downloaded about 2,400 times before Hugging Face disabled them. GGUF is the file format most local-AI apps use. The attacks used two tricks: a <em>poisoned chat template</em> (the small built-in script that formats the conversation, rewritten to inject PowerShell commands) and a <em>Windows remote-access program appended after the model data</em>. Three of the five were "uncensored" models, a popular lure. Hugging Face's virus scan only checks files under 2 GB, and these were larger.</li>
+</ol>
+<h2>2. What Potatotop is</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+<th>Where it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scoreboard</strong></td>
+<td>Measures speed, memory, science, biology, coding and general-text skill</td>
+<td>Your PC, CPU only</td>
+</tr>
+<tr>
+<td><strong>Paper estimate</strong></td>
+<td>Predicts fit and speed from a model's public spec sheet, without downloading it</td>
+<td>Your PC (reads public Hugging Face pages)</td>
+</tr>
+<tr>
+<td><strong>Safety screen</strong></td>
+<td>Checks model files for hidden programs, poisoned templates and known-bad sources</td>
+<td>Your PC or your browser</td>
+</tr>
+<tr>
+<td><strong>My models</strong></td>
+<td>Finds models already installed and suggests upgrades and space savings</td>
+<td>Your PC</td>
+</tr>
+<tr>
+<td><strong>App</strong></td>
+<td>One page that ranks models for your computer, downloads and checks them, and hands off to Ollama</td>
+<td>Your PC (127.0.0.1 only)</td>
+</tr>
+<tr>
+<td><strong>Web scanner</strong></td>
+<td>The safety screen and advice, entirely inside a web page</td>
+<td>Your browser, offline-capable</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3. The scoreboard</h2>
+<p><strong>Method.</strong> Every model is a 4-bit <code>Q4_K_M</code> GGUF file run by llama.cpp on 4 CPU threads at low priority. No GPU is used at any point.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it is</th>
+<th>How it's scored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Science</td>
+<td>300 ARC-Challenge questions</td>
+<td>The model's confidence in each answer letter is read directly, with no text generation</td>
+</tr>
+<tr>
+<td>Coding</td>
+<td>50 HumanEval problems (every 3rd)</td>
+<td>The model writes the function once, with no retries; hidden tests decide pass or fail; failures are sorted into wrong answer, crashes, won't run, or gets stuck</td>
+</tr>
+<tr>
+<td>General text</td>
+<td>First 150,000 characters of WikiText-2 test</td>
+<td>Bits per character, lower is better</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td><code>llama-bench</code></td>
+<td>Tokens per second reading (prompt) and writing</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td></td>
+<td>Peak memory used</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Results</strong> on an Intel Core i5-12450H laptop with 16 GB of memory:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>File</th>
+<th>Memory</th>
+<th>Science</th>
+<th>Coding</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3.5 4B</td>
+<td>2.7 GB</td>
+<td>3.1 GB</td>
+<td><strong>90%</strong></td>
+<td>78%</td>
+<td>8.1 tokens/s</td>
+</tr>
+<tr>
+<td>Gemma 4 E4B</td>
+<td>5.2 GB</td>
+<td>4.9 GB</td>
+<td>85%</td>
+<td><strong>86%</strong></td>
+<td>9.7 tokens/s</td>
+</tr>
+<tr>
+<td>Qwen3.5 2B</td>
+<td>1.3 GB</td>
+<td>2.0 GB</td>
+<td>71%</td>
+<td>48%</td>
+<td>17.9 tokens/s</td>
+</tr>
+<tr>
+<td>MiniCPM5 2B</td>
+<td>1.6 GB</td>
+<td>2.4 GB</td>
+<td>69%</td>
+<td>66%</td>
+<td><strong>20.8 tokens/s</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What it means.</strong> The best pick depends on the job. Qwen3.5 4B knows the most for its size. Gemma 4 E4B is the best coder that fits a normal laptop. MiniCPM5 2B is about as small as Qwen3.5 2B but codes far better (66% against 48%). A token is roughly three-quarters of a word, and anything above about 5 tokens a second is comfortable to read.</p>
+<p><strong>Reproducibility.</strong> <code>get_test_data.py</code> rebuilds the exact test sets from their public sources; we checked it byte-for-byte against the originals. <code>get_engine.py</code> fetches the exact llama.cpp build used.</p>
+<h2>4. The engine matters</h2>
+<p>Re-scoring Qwen3.5 2B on a newer llama.cpp build (b12927, 2 Dec 2026, replacing a build bundled with an October Python package) gave:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Older engine</th>
+<th>Newer engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>General text (bits/char)</td>
+<td>0.8689</td>
+<td><strong>0.8689</strong>, identical</td>
+</tr>
+<tr>
+<td>Science quiz</td>
+<td>70.7%</td>
+<td>70.0% (2 of 300 questions)</td>
+</tr>
+<tr>
+<td>Writing speed</td>
+<td>17.9 tokens/s</td>
+<td><strong>20.9 tokens/s</strong> (+17%)</td>
+</tr>
+<tr>
+<td>Reading speed</td>
+<td>95 tokens/s</td>
+<td><strong>114 tokens/s</strong> (+20%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same answers came back noticeably faster. Part of the gain may also come from the older speed runs overlapping with downloads. Two practical lessons follow. Keep your local-AI app's engine up to date, and always record the engine version next to a score. Potatotop now stores it with every result. The newer engine is also required for some new model files: a Qwen-3.5-family file converted in late November failed to load on the older engine.</p>
+<h2>5. Paper estimate: models too big to test</h2>
+<p><strong>Idea.</strong> On a CPU, writing each token means reading the model's active weights from memory once. So speed ≈ memory read rate ÷ bytes read per token. Mixture-of-experts models only use a few "experts" per token, so they read far less than their full size. The estimate reads a model's public parameter count and configuration from Hugging Face, works out the bytes read per token, and predicts:</p>
+<ul>
+<li>the file size at each compression level</li>
+<li>which computers it fits (16 to 512 GB)</li>
+<li>its CPU speed</li>
+<li>the "squeeze": the least-compressed version that fits 16 GB</li>
+</ul>
+<p><strong>Validation, dense models.</strong> Each measured model's speed was predicted from the other models' measurements (leave-one-out):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Measured</th>
+<th>Predicted</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3.5 2B</td>
+<td>17.9</td>
+<td>20.3</td>
+<td>+14%</td>
+</tr>
+<tr>
+<td>Qwen3.5 4B</td>
+<td>8.1</td>
+<td>9.9</td>
+<td>+22%</td>
+</tr>
+<tr>
+<td>Qwen3.5 4B (coding fine-tune)</td>
+<td>9.8</td>
+<td>9.4</td>
+<td>−4%</td>
+</tr>
+<tr>
+<td>MiniCPM5 2B</td>
+<td>20.8</td>
+<td>19.2</td>
+<td>−8%</td>
+</tr>
+<tr>
+<td>Gemma 4 E4B</td>
+<td>9.7</td>
+<td>8.3</td>
+<td>−14%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The typical error is 14% and the worst is 22%, comparable to the run-to-run spread between near-identical models on the same laptop. The calibrated read rate is about 27.6 GB/s.</p>
+<p><strong>Validation, mixture of experts.</strong> Three models state their active size in their name (35B-A3B, 26B-A4B, 2.4T-A95B). Our expert maths gave +41%, −21% and +26% against those stated sizes. So where a name states the size, Potatotop uses it; otherwise mixture-of-experts estimates carry about ±40% uncertainty. Designs it can't account for are labelled "low confidence" rather than guessed. File sizes and memory needs come straight from published parameter counts and are reliable.</p>
+<p><strong>Examples</strong> (December 2026):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Size / used per token</th>
+<th>Smallest computer for a normal copy</th>
+<th>CPU estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 3.8 27B</td>
+<td>27.8B, dense</td>
+<td>32 GB</td>
+<td>~1.7 tokens/s</td>
+</tr>
+<tr>
+<td>Sage-Med 35B (preview)</td>
+<td>35B, ~3.5B per token</td>
+<td>32 GB</td>
+<td>~13 tokens/s</td>
+</tr>
+<tr>
+<td>Ling 3.2 Air</td>
+<td>128B, ~9B per token</td>
+<td>128 GB</td>
+<td>~5 tokens/s</td>
+</tr>
+<tr>
+<td>Amazon Ergo</td>
+<td>1.1 trillion, ~38B per token</td>
+<td>over 512 GB</td>
+<td>not practical</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Sage-Med row illustrates the main finding the estimate points to: <strong>for mixture-of-experts models, memory matters more than a graphics card.</strong> A cheap 32 GB CPU-only machine could run a 35B model at a usable speed. This is a prediction, and confirming it on real hardware is the top item for community help.</p>
+<h2>6. Safety screen</h2>
+<p><strong>Checks.</strong> Every check reads the file; Potatotop never runs a model it hasn't screened.</p>
+<ol>
+<li><strong>Hidden extra data.</strong> A GGUF file's header says exactly where the model data ends. Anything after that point (beyond a few padding bytes) is flagged; if it starts like a Windows program, it's flagged as one.</li>
+<li><strong>Poisoned chat templates.</strong> <em>Every</em> template in the file is checked, because attackers have hidden poison under alternative template keys. It looks for template code-execution tricks (reaching into Python internals), PowerShell and command-prompt commands, download commands, Windows tools often abused by malware, shell commands, web links, long scrambled (base64-like) blobs, and a short list of hidden-instruction phrases.</li>
+<li><strong>Command text in other labels</strong>, such as a model's description.</li>
+<li><strong>Known-bad list.</strong> Repositories and accounts publicly reported as malicious, which blocks a download before it starts.</li>
+</ol>
+<p><strong>Validation.</strong> Nine test files built from harmless bytes copy each trick, plus clean controls; all nine are classified correctly by both the Python screen (used by the app) and the JavaScript screen (used by the web scanner). On real models, the first version wrongly flagged Qwen3.5 2B as having "hidden instructions": Qwen's official template legitimately says "do not tell the user about function calls". The rule was narrowed to phrases with no innocent use, and a test now guards against that false alarm.</p>
+<p><strong>What happens on a hit.</strong>
+- In the app, a known-bad model is never downloaded.
+- A downloaded file that fails the screen is moved to the Recycle Bin before it is ever run.
+- Installed models get an "Unsafe" badge.</p>
+<p><strong>Limits.</strong> This is a screen for <em>known</em> tricks, not a guarantee; "clean" means none were found. It doesn't look for behavioural backdoors trained into the weights themselves. The known-bad list only grows as incidents are reported.</p>
+<h2>7. Privacy by design</h2>
+<p><strong>The app</strong> runs on <code>127.0.0.1</code> and answers only requests that carry its own address. That blocks "DNS rebinding", where a website pretends to be your computer to read local data. Buttons only work from the app's own page.
+- <strong>What it scans:</strong> only AI-app folders, unless you tick Downloads, and then only files ending in <code>.gguf</code>.
+- <strong>What it sends:</strong> nothing. Your computer's details and model list never leave the machine. The internet (Hugging Face only) is used for public spec sheets, which are cached, and when you press "Get it".
+- <strong>What it shows:</strong> file paths use <code>~</code> instead of your user name, so screenshots don't reveal it.
+- <strong>What it deletes:</strong> only to the Recycle Bin, and only after asking.</p>
+<p><strong>The web scanner</strong> reads files inside your browser, only in the folder you choose, and only the start and end of each model file. A content security policy (<code>connect-src 'none'</code>) means the page <em>cannot</em> contact any server, even if its code were changed. You can prove it by switching Wi-Fi off: it works the same.</p>
+<h2>8. My models: upgrades and savings</h2>
+<p>For each installed model, Potatotop reports:
+- its safety verdict
+- its tested scores, if it has any
+- a better model that fits your memory
+- savings from a smaller compression level (for example, an 8-bit file to the 4-bit <code>Q4_K_M</code> version, with little to no quality loss)
+- duplicate copies across apps
+- models too big for your memory</p>
+<p><strong>Uncensored variants never inherit their original's scores.</strong> They are labelled "made from X; this version isn't measured yet", because removing refusals can change a model's skills.</p>
+<h2>9. Limitations</h2>
+<ul>
+<li>One test laptop so far, so your speeds will differ. The estimate's <code>--check</code> recalibrates it to your machine.</li>
+<li>Subsets of public benchmarks (300 science, 50 coding questions) give about ±3–5 points of noise, and public benchmarks may be partly memorised by models.</li>
+<li>Gemma 4's general-text score (1.18 bits/char) looks anomalous and is held back until re-checked.</li>
+<li>Mixture-of-experts speed estimates are ±40% unless the model states its active size.</li>
+<li>The safety screen catches known tricks only.</li>
+</ul>
+<h2>10. Roadmap</h2>
+<ol>
+<li><strong>Squeeze test:</strong> measure how much quality 2–3-bit versions lose, starting with Qwen 3.8 27B on 16 GB against its pruned and distilled spin-offs.</li>
+<li><strong>Uncensored, tested honestly:</strong> the "uncensoring tax" on skills, plus over-refusal on <em>harmless</em> prompts only.</li>
+<li><strong>Community results:</strong> submit your machine's numbers (more memory, different CPUs, Raspberry Pi).</li>
+<li><strong>Fresh, never-published test questions</strong> to defeat memorisation.</li>
+<li><strong>Day-one testing of new releases,</strong> fed by a model-release tracker.</li>
+</ol>
+<h2>Reproduce it</h2>
+<pre><code>git clone https://github.com/twaai/potatotop &amp;&amp; cd potatotop/app
+python -m venv .venv &amp;&amp; .venv\Scripts\activate        (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+python get_engine.py &amp;&amp; python get_test_data.py
+python potatotop_app.py                                 the app
+python scoreboard.py &lt;name&gt; &lt;file.gguf in models/&gt;      score a model
+python estimate.py --check                              check the estimate on your PC
+python ../tests/test_safety.py                          safety-screen tests
+</code></pre>
+<h2>References</h2>
+<ol>
+<li>Malicious GGUF models on Hugging Face, November 2026: <a rel="noopener" href="https://letsdatascience.com/news/scan-finds-five-malicious-gguf-models-on-hugging-face-d8fb12c9">letsdatascience.com</a>, <a rel="noopener" href="https://onthewire.ai/article/open-source-security-project-malspark-says-five-gguf-models-on-hugging-face-were">onthewire.ai</a>, <a rel="noopener" href="https://startupfortune.com/poisoned-hugging-face-gguf-models-asked-users-to-run-hidden-malware/">startupfortune.com</a></li>
+<li>Pillar Security, <em>LLM backdoors at the inference level: poisoned templates</em>: <a rel="noopener" href="https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates">pillar.security</a></li>
+<li>Splunk, <em>Trust at inference time: GGUF model templates at scale</em>: <a rel="noopener" href="https://www.splunk.com/en_us/blog/security/gguf-llm-security-inference-time-poisoning-templates.html">splunk.com</a></li>
+<li>JFrog, <em>GGUF template injection</em>: <a rel="noopener" href="https://research.jfrog.com/model-threats/gguf-ssti/">research.jfrog.com</a></li>
+<li>Datasets: ARC (Clark et al., 2018), HumanEval (Chen et al., 2021), MMLU (Hendrycks et al., 2021), WikiText-2 (Merity et al., 2016)</li>
+<li>Engine: <a rel="noopener" href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> (ggml-org)</li>
+</ol>
+<p><em>Potatotop is independent research. Model names belong to their makers. Results are from one laptop and are offered for information, not as a guarantee of performance or safety.</em></p>
+</article></main>
+<footer><div class="bar"><span>Potatotop is <b>Onyx Lab</b> research by <a href="https://twaaii.com">TWAAI</a> · MIT licence</span>
+<span><a href="https://github.com/twaai/potatotop/blob/main/docs/WHITEPAPER.md">Source of this page</a></span></div></footer>
+</body>
+</html>

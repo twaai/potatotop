@@ -1,0 +1,13 @@
+{
+ "about": "Repos and accounts publicly reported as serving malicious AI model files. Sources: news coverage (27-29 Nov 2026) of a scan of all public Hugging Face models that found 5 malicious GGUF repos (poisoned chat templates; two with a Windows RAT appended after the model data). Hugging Face disabled all five. Add new entries as incidents are reported.",
+ "updated": "2026-12-02",
+ "accounts": [
+  {"name": "Mir2k", "why": "uploaded GGUF models carrying a hidden Windows remote-access program (Nov 2026)"},
+  {"name": "timdedid", "why": "uploaded poisoned 'cyber uncensored' Qwen GGUF models (Nov 2026)"}
+ ],
+ "repos": [
+  {"id": "timdedid/qwen3.8-cyber-uncensored", "why": "poisoned chat template (Nov 2026)"},
+  {"id": "timdedid/qwen3-cyber-UNCENSORED-2", "why": "poisoned chat template (Nov 2026)"},
+  {"id": "timdedid/qwen3-cyber-UNCENSORED", "why": "poisoned chat template (Nov 2026)"}
+ ]
+}

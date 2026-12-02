@@ -1,0 +1,14 @@
+# downloaded, never committed
+app/llama-new/
+app/data/
+app/models/
+*.gguf
+*.part
+# local state
+app/potatotop_cache.json
+tests/_fixtures/
+__pycache__/
+.venv/
+*.env
+keys.env
+.wrangler/

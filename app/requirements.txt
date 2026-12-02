@@ -1,0 +1,9 @@
+# Potatotop app + scoreboard. CPU only; no GPU packages needed.
+# llama-cpp-python is only the Python "plug"; the engine itself comes from get_engine.py (official llama.cpp CPU build),
+# which also avoids prebuilt wheels that crash on CPUs without AVX-512.
+llama-cpp-python==0.3.38
+gguf>=0.17
+numpy>=1.26
+psutil>=5.9
+jinja2>=3.1
+send2trash>=1.8

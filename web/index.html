@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potatotop: which AI models run on your laptop? (No GPU, CPU only)</title>
+<meta name="description" content="Potatotop tests open-weight AI models on ordinary CPU-only laptops: speed, memory, quality and file safety. Free, open source, private. Scan your models in your browser.">
+<link rel="canonical" href="https://potatotop.twaaii.com/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Potatotop">
+<meta property="og:title" content="Potatotop: the best AI for your potato">
+<meta property="og:description" content="Which open-weight AI models actually run on an ordinary laptop, how good are they, and are the files safe? No GPU, CPU only.">
+<meta property="og:url" content="https://potatotop.twaaii.com/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Potatotop","applicationCategory":"DeveloperApplication",
+ "operatingSystem":"Windows, macOS, Linux","description":"Tests open-weight AI models on ordinary CPU-only computers: speed, memory, quality and file safety.",
+ "url":"https://potatotop.twaaii.com/","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "author":{"@type":"Organization","name":"TWAAI","url":"https://twaaii.com"},"codeRepository":"https://github.com/twaai/potatotop"}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="Potatotop home">
+      <img src="/favicon.svg" width="40" height="40" alt="">
+      <b>Potatotop</b>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="/scanner">Scan my models</a>
+      <a href="/whitepaper">Whitepaper</a>
+      <a href="https://github.com/twaai/potatotop">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">No GPU · CPU only · built for potato PCs</div>
+      <h1>The best AI for your potato.</h1>
+      <p class="lead">Which open-weight AI models actually run on an ordinary laptop, how good are they, and are the files safe? Potatotop tests them on the kind of computer people really own, and keeps everything on your machine.</p>
+      <div class="ctas">
+        <a class="btn go" href="/scanner">Scan my models (in your browser)</a>
+        <a class="btn" href="https://github.com/twaai/potatotop">Get the app on GitHub</a>
+        <a class="btn" href="/whitepaper">Read the whitepaper</a>
+      </div>
+    </div>
+    <div class="potato-card" aria-label="Best pick for a 16 GB laptop">
+      <div class="k">Best all-rounder for a 16 GB laptop, no GPU</div>
+      <div class="v">Gemma 4 E4B</div>
+      <div class="grid">
+        <div class="cell"><div class="k">Writes</div><div class="v">~10 tok/s</div></div>
+        <div class="cell"><div class="k">Memory</div><div class="v">4.9 GB</div></div>
+        <div class="cell"><div class="k">Science quiz</div><div class="v">85%</div></div>
+        <div class="cell"><div class="k">Coding, first try</div><div class="v">86%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alert" aria-labelledby="alert-h">
+    <h2 id="alert-h">Malicious AI model files are real</h2>
+    <p>In November 2026, a scan of every public Hugging Face model found five poisoned GGUF files, downloaded about 2,400 times. They hid a Windows remote-control program at the end of the file, or rewrote the model's chat template to slip in PowerShell commands. Three were "uncensored" models used as bait. Hugging Face's virus scan only checks files under 2 GB, and these were bigger.</p>
+    <p><b>Potatotop checks for both tricks, plus a known-bad list, before a model ever runs.</b> <a href="/scanner">Check your models now</a>. It takes seconds, in your browser.</p>
+  </section>
+
+  <section class="block" aria-labelledby="what-h">
+    <h2 id="what-h">What it does</h2>
+    <div class="cards">
+      <div class="card"><h3>Scoreboard</h3><p>Speed, memory, science, coding and general-text skill, measured on a CPU-only laptop. Same tests for every model.</p></div>
+      <div class="card"><h3>Will it run?</h3><p>Predicts whether any model fits 8 to 128 GB and how fast it writes, from its public spec sheet, without downloading it. Typical error is 14%.</p></div>
+      <div class="card"><h3>Safety screen</h3><p>Finds hidden programs and poisoned chat templates in model files, and blocks known-bad models before download.</p></div>
+      <div class="card"><h3>My models</h3><p>Finds the models already on your PC and suggests better ones that fit, smaller versions that save space, and duplicates.</p></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="score-h">
+    <h2 id="score-h">Scoreboard: Intel i5 laptop, 16 GB, no GPU</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Model</th><th scope="col">File</th><th scope="col">Memory</th><th scope="col">Science</th><th scope="col">Coding</th><th scope="col">Writes</th></tr></thead>
+        <tbody>
+          <tr><td>Qwen3.5 4B</td><td>2.7 GB</td><td>3.1 GB</td><td><b>90%</b></td><td>78%</td><td>8.1 tok/s</td></tr>
+          <tr><td>Gemma 4 E4B</td><td>5.2 GB</td><td>4.9 GB</td><td>85%</td><td><b>86%</b></td><td>9.7 tok/s</td></tr>
+          <tr><td>Qwen3.5 2B</td><td>1.3 GB</td><td>2.0 GB</td><td>71%</td><td>48%</td><td>17.9 tok/s</td></tr>
+          <tr><td>MiniCPM5 2B</td><td>1.6 GB</td><td>2.4 GB</td><td>69%</td><td>66%</td><td><b>20.8 tok/s</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:14px">4-bit Q4_K_M files on llama.cpp, 4 threads. Science = 300 ARC-Challenge questions. Coding = 50 HumanEval problems, first try, checked by hidden tests. A token is about ¾ of a word; 5+ tokens a second is comfortable to read. <a href="/whitepaper">Methods and caveats</a>.</p>
+  </section>
+
+  <section class="block" aria-labelledby="big-h">
+    <h2 id="big-h">Too big for a laptop? Here's what you'd need</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Model</th><th scope="col">Used per token</th><th scope="col">Smallest computer, normal quality</th><th scope="col">CPU speed (estimate)</th></tr></thead>
+        <tbody>
+          <tr><td>Qwen 3.8 27B</td><td>all 27.8B</td><td>32 GB</td><td>~1.7 tok/s</td></tr>
+          <tr><td>Sage-Med 35B (preview)</td><td>~3.5B of 35B</td><td>32 GB</td><td>~13 tok/s</td></tr>
+          <tr><td>Ling 3.2 Air</td><td>~9B of 128B</td><td>128 GB</td><td>~5 tok/s</td></tr>
+          <tr><td>Amazon Ergo</td><td>~38B of 1.1 trillion</td><td>over 512 GB</td><td>not practical</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:14px"><b>Memory beats graphics cards</b> for "mixture-of-experts" models, which only use a slice of themselves per word. A cheap 32 GB PC could run a 35B model at a usable speed. That's a prediction we want to confirm. <a href="https://github.com/twaai/potatotop#help-wanted">Got more memory? Help test it.</a></p>
+  </section>
+
+  <section class="block" aria-labelledby="priv-h">
+    <h2 id="priv-h">Private by design</h2>
+    <div class="cards">
+      <div class="card"><h3>The web scanner can't phone home</h3><p>The page is locked with <code>connect-src 'none'</code>: your browser won't let it contact any server. Switch Wi-Fi off and it still works.</p></div>
+      <div class="card"><h3>The app stays on your PC</h3><p>It runs at 127.0.0.1, sends nothing about your computer anywhere, only looks in AI-app folders unless you say otherwise, and hides your user name in paths.</p></div>
+      <div class="card"><h3>No tracking</h3><p>No accounts, analytics, cookies, outside fonts or scripts, on this site or in the app.</p></div>
+      <div class="card"><h3>Open source</h3><p>MIT licence. Read every line on <a href="https://github.com/twaai/potatotop">GitHub</a>; the safety tests run on every change.</p></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="get-h">
+    <h2 id="get-h">Get the app</h2>
+    <p>The app ranks models for <i>your</i> computer, downloads and safety-checks them, checks they really run, and hands them to Ollama. You'll need Python 3.12:</p>
+<pre><code>git clone https://github.com/twaai/potatotop && cd potatotop/app
+python -m venv .venv && .venv\Scripts\activate     # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python get_engine.py
+python potatotop_app.py</code></pre>
+  </section>
+</main>
+
+<footer>
+  <div class="bar">
+    <span>Potatotop is <b>Onyx Lab</b> research by <a href="https://twaaii.com">TWAAI</a> · MIT licence · Model names belong to their makers.</span>
+    <span><a href="https://github.com/twaai/potatotop">GitHub</a> · <a href="/whitepaper">Whitepaper</a> · <a href="/scanner">Scanner</a></span>
+  </div>
+</footer>
+</body>
+</html>

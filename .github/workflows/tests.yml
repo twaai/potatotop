@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  safety-screen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install gguf numpy
+      - name: Safety screen (Python, used by the app)
+        run: python tests/test_safety.py
+      - name: In-browser scanner (same rules, JavaScript)
+        run: node tests/test_web_scanner.mjs web/scanner.html tests/_fixtures
+      - name: Scanner page is locked from the internet
+        run: grep -q "connect-src 'none'" web/scanner.html

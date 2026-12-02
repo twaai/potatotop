@@ -1,0 +1,134 @@
+{
+ "qwen35-2b": {
+  "file": "qwen35-2b-Q4_K_M.gguf",
+  "size_gb": 1.28,
+  "speed": {
+   "read_tok_s": 94.87,
+   "write_tok_s": 17.9
+  },
+  "general": {
+   "bits_per_char": 0.8689,
+   "ppl": 11.5472
+  },
+  "science": {
+   "accuracy": 0.7067,
+   "n": 300,
+   "sec_per_q": 2.33
+  },
+  "coding": {
+   "accuracy": 0.48,
+   "n": 50,
+   "outcomes": {
+    "pass": 24,
+    "wrong answer": 24,
+    "gets stuck": 1,
+    "crashes": 1
+   },
+   "cut_off": 0,
+   "sec_per_problem": 16.3
+  },
+  "peak_memory_gb": 2.0,
+  "engine": "llama-cpp-python 0.3.36 (bundled llama.cpp)"
+ },
+ "minicpm5-2b": {
+  "file": "minicpm5-2b-Q4_K_M.gguf",
+  "size_gb": 1.56,
+  "speed": {
+   "read_tok_s": 72.72,
+   "write_tok_s": 20.82
+  },
+  "general": {
+   "bits_per_char": 0.9044,
+   "ppl": 14.7591
+  },
+  "science": {
+   "accuracy": 0.6867,
+   "n": 300,
+   "sec_per_q": 2.47
+  },
+  "coding": {
+   "accuracy": 0.66,
+   "n": 50,
+   "outcomes": {
+    "pass": 33,
+    "wrong answer": 17
+   },
+   "cut_off": 0,
+   "sec_per_problem": 15.6
+  },
+  "peak_memory_gb": 2.4,
+  "engine": "llama-cpp-python 0.3.36 (bundled llama.cpp)"
+ },
+ "gemma4-e4b": {
+  "file": "gemma4-e4b-q4_0.gguf",
+  "size_gb": 5.15,
+  "speed": {
+   "read_tok_s": 53.36,
+   "write_tok_s": 9.72
+  },
+  "general": {
+   "bits_per_char": 1.1787,
+   "ppl": 27.9444
+  },
+  "science": {
+   "accuracy": 0.8533,
+   "n": 300,
+   "sec_per_q": 3.65
+  },
+  "coding": {
+   "accuracy": 0.86,
+   "n": 50,
+   "outcomes": {
+    "pass": 43,
+    "wrong answer": 7
+   },
+   "cut_off": 0,
+   "sec_per_problem": 35.6
+  },
+  "peak_memory_gb": 4.9,
+  "engine": "llama-cpp-python 0.3.36 (bundled llama.cpp)"
+ },
+ "qwen35-4b": {
+  "file": "qwen35-4b-Q4_K_M.gguf",
+  "size_gb": 2.74,
+  "speed": {
+   "read_tok_s": 42.12,
+   "write_tok_s": 8.1
+  },
+  "general": {
+   "bits_per_char": 0.7685,
+   "ppl": 8.7038
+  },
+  "science": {
+   "accuracy": 0.9033,
+   "n": 300,
+   "sec_per_q": 2.64
+  },
+  "coding": {
+   "accuracy": 0.78,
+   "n": 50,
+   "outcomes": {
+    "pass": 39,
+    "wrong answer": 11
+   },
+   "cut_off": 0,
+   "sec_per_problem": 31.1
+  },
+  "peak_memory_gb": 3.1,
+  "engine": "llama-cpp-python 0.3.36 (bundled llama.cpp)"
+ },
+ "qwen35-4b-coder": {
+  "file": "qwen35-4b-python-coder-Q4_K_M.gguf",
+  "size_gb": 2.71,
+  "speed": {
+   "read_tok_s": 43.56,
+   "write_tok_s": 9.78
+  },
+  "general": {
+   "bits_per_char": 0.7601,
+   "ppl": 8.4989
+  },
+  "engine": "llama-cpp-python 0.3.36 (bundled llama.cpp)",
+  "note": "coding fine-tune of Qwen3.5 4B: only speed and general text were measured"
+ }
+}
